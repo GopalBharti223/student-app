@@ -1,8 +1,501 @@
-body {
-  font-family: Arial, sans-serif;
-  margin: 40px;
+/* ---------- Colours and sizes ---------- */
+
+:root {
+  --ground: #e4e6e8;
+  --glow: #f6f7f8;
+  --ink: #15181b;
+  --ink-soft: #535a61;
+  --panel: #f6f7f8;
+  --field: #e4e6e8;
+  --line: rgb(21 24 27 / .22);
+  --shadow: rgb(30 36 42 / .38);
+
+  --card-w: 280px;
+  --card-h: 176px;
+
+  --font: 'Archivo', 'Segoe UI', sans-serif;
 }
 
+[data-theme='night'] {
+  --ground: #131619;
+  --glow: #2b3036;
+  --ink: #f0f2f4;
+  --ink-soft: #a5adb5;
+  --panel: #22262b;
+  --field: #131619;
+  --line: rgb(240 242 244 / .24);
+  --shadow: rgb(0 0 0 / .6);
+}
+
+/* Every department has its own metal */
+[data-department='Engineering'] { --metal: #474d54, #23272b 55%, #343a40; --on-metal: #f3f5f7; }
+[data-department='Design']      { --metal: #a5684b, #6b3c28 55%, #8a5239; --on-metal: #fff3ec; }
+[data-department='Science']     { --metal: #2c6a5a, #113a30 55%, #1f5648; --on-metal: #eefaf5; }
+[data-department='Commerce']    { --metal: #e3e6e8, #adb3b9 55%, #cdd1d5; --on-metal: #15181b; }
+
+/* ---------- Page ---------- */
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html { background: var(--ground); }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--font);
+  overflow-x: clip;
+}
+
+button, input { font: inherit; color: inherit; }
+
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Top bar ---------- */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px clamp(16px, 4vw, 48px);
+  pointer-events: none;
+}
+
+.bar > * { pointer-events: auto; }
+
+/* The bar gets a background when the cards have lined up, so they pass under it */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ground);
+  opacity: calc((var(--scrolled, 0) - .7) * 4);
+}
+
+.brand {
+  margin-right: auto;
+  color: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  text-decoration: none;
+}
+
+.main-button, .quiet-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: opacity .2s, background .2s;
+}
+
+.main-button { background: var(--ink); color: var(--ground); }
+.main-button:hover { opacity: .84; }
+
+.quiet-button { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.quiet-button:hover { background: var(--field); }
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.round svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.round .moon { display: none; }
+[data-theme='night'] .round .moon { display: block; }
+[data-theme='night'] .round :is(.sun, .rays) { display: none; }
+
+/* ---------- Opening scene ---------- */
+
+/* A soft light in the room, and the thin line that the cards travel on */
+.orbit {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 46%, var(--glow), transparent);
+  opacity: calc(1 - var(--scrolled, 0) * .8);
+}
+
+.orbit::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--ring-x, 40vw) * 2);
+  height: calc(var(--ring-y, 30vh) * 2);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(calc(1 + var(--scrolled, 0) * 1.4));
+  opacity: calc(1 - var(--scrolled, 0) * 1.6);
+}
+
+.hero { height: 165vh; }
+
+.hero-text {
+  position: sticky;
+  top: 0;
+  z-index: 75;            /* cards at the back pass behind, cards in front pass over */
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100vh;
+  padding: 0 16px;
+  text-align: center;
+  pointer-events: none;
+  opacity: calc(1 - var(--scrolled, 0) * 2.8);
+  transform: translateY(calc(var(--scrolled, 0) * -80px));
+}
+
+.hero-text button { pointer-events: auto; margin-top: 20px; }
+
 h1 {
-  color: darkgreen;
+  max-width: 10em;
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  font-weight: 560;
+  font-stretch: 118%;
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.hero-text p {
+  max-width: 36ch;
+  margin: 18px 0 0;
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Search and departments ---------- */
+
+.class {
+  max-width: 1320px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 104px clamp(16px, 4vw, 48px) 140px;
+}
+
+.tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 1192px;
+  margin: 0 auto 40px;
+}
+
+.tools input {
+  flex: 1 1 260px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+::placeholder { color: var(--ink-soft); opacity: 1; }
+
+.departments { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.department-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  transition: background .2s, color .2s;
+}
+
+.department-button::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--metal));
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.department-button[aria-pressed='true'] { background: var(--ink); color: var(--ground); }
+
+.empty { color: var(--ink-soft); font-size: 1.125rem; text-align: center; }
+
+/* ---------- Student cards ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--card-w));
+  justify-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li {
+  position: relative;
+  height: var(--card-h);
+  perspective: 900px;
+  will-change: transform;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr auto / 1fr auto;
+  width: var(--card-w);
+  height: var(--card-h);
+  padding: 18px 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--metal));
+  color: var(--on-metal);
+  font-size: .875rem;
+  line-height: 1.3;
+  text-align: left;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .38),
+    inset 0 0 0 1px rgb(255 255 255 / .1),
+    0 22px 36px -18px var(--shadow);
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(var(--lift, 0));
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s;
+}
+
+.cards .card:is(:hover, :focus-visible) {
+  --lift: 50px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5),
+    inset 0 0 0 1px rgb(255 255 255 / .18),
+    0 40px 50px -24px var(--shadow);
+}
+
+/* The big first letter, pressed into the metal */
+.card-letter {
+  position: absolute;
+  right: 10px;
+  bottom: -46px;
+  font-size: 13rem;
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 1;
+  opacity: .1;
+}
+
+/* The light that runs over the metal. motion.js moves it. */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .3) 49%, rgb(255 255 255 / .06) 56%, transparent 62%);
+  transform: translateX(var(--glint, -45%));
+  pointer-events: none;
+}
+
+.card-roll { justify-self: end; font-variant-numeric: tabular-nums; }
+
+.card-name {
+  grid-area: 2 / 1 / 3 / 3;
+  align-self: end;
+  position: relative;
+  overflow: hidden;
+  font-size: 1.625rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-course {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-city { position: relative; padding-left: 12px; }
+
+/* Cards far away in the circle get darker, like in a real room */
+.cards li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--card-w);
+  border-radius: 14px;
+  background: var(--ground);
+  opacity: var(--far, 0);
+  pointer-events: none;
+}
+
+.card.is-new     { animation: arrive 1s cubic-bezier(.2, .7, .2, 1); }
+.card.is-leaving { animation: leave .4s ease-in forwards; }
+
+@keyframes arrive { from { transform: translateY(70px) rotateX(-55deg); opacity: 0; } }
+@keyframes leave  { to   { transform: scale(.86); opacity: 0; } }
+
+/* ---------- Details and form ---------- */
+
+.sheet {
+  width: min(860px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 50px 90px -30px rgb(0 0 0 / .6);
+}
+
+.sheet[open] {
+  display: grid;
+  grid-template-columns: 356px 1fr;
+  animation: open-sheet .4s cubic-bezier(.2, .7, .2, 1);
+}
+
+.sheet::backdrop { background: rgb(8 10 12 / .62); }
+
+@keyframes open-sheet { from { transform: translateY(24px); opacity: 0; } }
+
+.sheet-side {
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+  background: radial-gradient(circle at 50% 45%, var(--glow), var(--ground));
+}
+
+.sheet-body {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 36px;
+}
+
+.sheet h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 2rem;
+  font-weight: 600;
+  font-stretch: 112%;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+}
+
+dl { display: grid; gap: 10px; margin: 0; }
+dl div { display: grid; grid-template-columns: 130px 1fr; }
+dt { color: var(--ink-soft); }
+dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; }
+
+.sheet label { display: grid; gap: 5px; font-weight: 550; }
+
+.sheet label input:not([type='radio']) {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  font-weight: 400;
+}
+
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { margin-bottom: 6px; padding: 0; font-weight: 550; }
+
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.picks label {
+  display: block;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--field);
+  font-weight: 450;
+  cursor: pointer;
+}
+
+.picks label:has(:checked) { background: linear-gradient(135deg, var(--metal)); color: var(--on-metal); }
+.picks label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.picks input { position: absolute; opacity: 0; }
+
+.problem { margin: 0; font-weight: 550; }
+.problem:empty { display: none; }
+
+.sheet-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+
+/* ---------- Small message at the bottom ---------- */
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 400;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 550;
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  transition: transform .35s, opacity .35s;
+  pointer-events: none;
+}
+
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Light to dark: the new colour opens like a circle ---------- */
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .sheet[open] { grid-template-columns: 1fr; }
+  .sheet-side { padding: 20px; }
+  #f-preview { display: none; }
+  .sheet-body { padding: 24px 20px; }
+}
+
+@media (max-width: 640px) {
+  :root { --card-w: min(320px, calc(100vw - 32px)); }
+
+  .cards { gap: 16px; }
+  .department-button { min-height: 44px; padding: 0 12px; }
+}
+
+/* ---------- People who asked their device for less motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hero, .hero-text { height: 60vh; }
+  .orbit::before { display: none; }
+  .bar::before { opacity: 1; }
 }
