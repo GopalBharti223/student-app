@@ -2,12 +2,91 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Set dark or light before the page is drawn, so it never flashes
+    document.documentElement.dataset.theme = localStorage.getItem('theme') || 'night'
+  </script>
 </head>
 <body>
-  <h1>Student List</h1>
-  <ul id="students"></ul>
+  <!-- The line that the cards travel on -->
+  <div class="orbit" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="brand" href="#top">Student App</a>
+    <button class="round" id="theme" type="button" aria-label="Switch between dark and light">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle class="sun" cx="12" cy="12" r="4.5"/>
+        <path class="rays" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
+        <path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+      </svg>
+    </button>
+    <button class="main-button" id="add" type="button">Add student</button>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="hero">
+      <div class="hero-text">
+        <h1>Every student, one place</h1>
+        <p id="hero-note">Loading students</p>
+        <button class="main-button" id="retry" type="button" hidden>Try again</button>
+      </div>
+    </section>
+
+    <section class="class" id="class" aria-label="All students">
+      <div class="tools">
+        <input id="search" type="search" placeholder="Find a name, course or city" aria-label="Find a student">
+        <div class="departments" id="departments" role="group" aria-label="Show one department"></div>
+      </div>
+      <ul class="cards" id="cards"></ul>
+      <p class="empty" id="empty" hidden></p>
+    </section>
+  </main>
+
+  <dialog class="sheet" id="details" aria-labelledby="d-name">
+    <div class="sheet-side" id="d-portrait"></div>
+    <div class="sheet-body">
+      <h2 id="d-name"></h2>
+      <dl>
+        <div><dt>Roll number</dt><dd id="d-roll"></dd></div>
+        <div><dt>Course</dt><dd id="d-course"></dd></div>
+        <div><dt>City</dt><dd id="d-city"></dd></div>
+        <div><dt>Department</dt><dd id="d-department"></dd></div>
+      </dl>
+      <div class="sheet-actions">
+        <button class="quiet-button" id="d-remove" type="button"></button>
+        <button class="main-button" id="d-close" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="form-sheet" aria-labelledby="f-title">
+    <div class="sheet-side" id="f-preview"></div>
+    <form class="sheet-body" id="form">
+      <h2 id="f-title">Add student</h2>
+      <label>Name <input name="name" maxlength="24" required autocomplete="off"></label>
+      <label>Course <input name="course" maxlength="24" required autocomplete="off"></label>
+      <label>City <input name="city" maxlength="24" required autocomplete="off"></label>
+      <fieldset>
+        <legend>Department</legend>
+        <div class="picks" id="f-departments"></div>
+      </fieldset>
+      <p class="problem" id="f-problem" role="alert"></p>
+      <div class="sheet-actions">
+        <button class="quiet-button" id="f-cancel" type="button">Cancel</button>
+        <button class="main-button" type="submit">Add student</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="toast" id="toast" role="status"></p>
+
+  <script src="motion.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
